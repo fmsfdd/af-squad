@@ -41,11 +41,10 @@ export const MapMarkerPin: React.FC<{ marker: MapMarkerModel }> = ({
       }}
     >
       <div
-        className="flex items-center justify-center rounded-md p-2 shadow-lg"
+        className="flex items-center justify-center rounded-md border border-black/30 p-2"
         style={{
           backgroundColor: marker.color,
           color: MAP_MARKER_GLYPH_COLOR,
-          boxShadow: `0 0 16px ${marker.color}88, 0 2px 8px rgba(0,0,0,0.4)`,
         }}
       >
         <I
@@ -56,7 +55,7 @@ export const MapMarkerPin: React.FC<{ marker: MapMarkerModel }> = ({
           aria-hidden
         />
       </div>
-      <div className="absolute left-1/2 top-full z-[2] mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border/50 bg-popover px-3 py-1.5 shadow-md group-hover/marker:block">
+      <div className="absolute left-1/2 top-full z-[2] mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border/50 bg-popover px-3 py-1.5 group-hover/marker:block">
         <p className="font-headline text-sm font-semibold text-popover-foreground">
           {marker.name}
         </p>

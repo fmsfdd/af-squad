@@ -32,8 +32,6 @@ export const PlayerMarkerPin: React.FC<PlayerMarkerPinProps> = ({
 }) => {
   const { zoomMult } = useMapPanZoom();
   const scale = useMemo(() => markerScreenCompensator(zoomMult), [zoomMult]);
-  const glow = isSelf ? `${color}66` : `${color}55`;
-
   return (
     <div
       aria-label={label ? `${label} position` : "Player position"}
@@ -55,12 +53,14 @@ export const PlayerMarkerPin: React.FC<PlayerMarkerPinProps> = ({
         size={46}
         style={{
           color,
-          filter: `drop-shadow(0 0 7px ${glow}) drop-shadow(1px 0 0 rgba(0,0,0,0.7)) drop-shadow(-1px 0 0 rgba(0,0,0,0.7)) drop-shadow(0 1px 0 rgba(0,0,0,0.7)) drop-shadow(0 -1px 0 rgba(0,0,0,0.7))`,
+          stroke: "rgba(0,0,0,0.65)",
+          strokeWidth: 12,
+          paintOrder: "stroke fill",
         }}
       />
       {label ? (
         <div
-          className="absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-lg bg-popover/90 backdrop-blur-sm px-3 py-1.5 text-sm font-medium text-popover-foreground shadow-md"
+          className="absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-lg border border-border/50 bg-popover px-3 py-1.5 text-sm font-medium text-popover-foreground"
           style={{ transform: "translate(-50%, 2px)" }}
         >
           {label}

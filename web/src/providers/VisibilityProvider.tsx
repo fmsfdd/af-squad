@@ -53,10 +53,13 @@ export const VisibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     >
       <div
         style={{
+          display: visible ? "block" : "none",
           visibility: visible ? "visible" : "hidden",
           opacity: visible ? 1 : 0,
           pointerEvents: visible ? "auto" : "none",
-          height: "100%",
+          width: "100%",
+          height: "100vh",
+          overflow: "hidden",
           background: "transparent",
         }}
       >

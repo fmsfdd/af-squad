@@ -256,7 +256,7 @@ local function buildOnlineIdentifierIndex()
     for _, src in ipairs(players) do
         local identifier = Bridge.GetPlayerIdentifier(src)
         if identifier then
-            index[identifier] = src
+            index[tostring(identifier)] = src
         end
     end
     return index
@@ -321,7 +321,7 @@ local function getOnlineSquadMembers(squadID)
         return members
     end
     for citizenid, _ in pairs(squad.members) do
-        local src = onlineIndex[citizenid]
+        local src = onlineIndex[tostring(citizenid)]
         if src then
             members[#members + 1] = src
         end
@@ -467,11 +467,12 @@ lib.callback.register("squad:requestJoinSquad", function()
     return false
 end)
 
-lib.callback.register("squad:getSquadMembers", function(_, squadID)
+lib.callback.register("squad:getSquadMembers", function(source, squadID)
     local squad = SquadCache.squads[tonumber(squadID) or 0]
     if not squad then
         return {}
     end
+    local myIdentifier = Bridge.GetPlayerIdentifier(source)
     local rows = {}
     for _, row in pairs(squad.members) do
         rows[#rows + 1] = row
@@ -487,7 +488,7 @@ lib.callback.register("squad:getSquadMembers", function(_, squadID)
     local onlineIndex = buildOnlineIdentifierIndex()
     local members = {}
     for _, row in ipairs(rows) do
-        local src = onlineIndex[row.citizenid]
+        local src = onlineIndex[tostring(row.citizenid)]
         members[#members + 1] = {
             id = src or 0,
             citizenid = row.citizenid,
@@ -495,7 +496,9 @@ lib.callback.register("squad:getSquadMembers", function(_, squadID)
             avatar = AvatarCache[row.citizenid] or nil,
             role = row.role or "member",
             isOwner = isOwnerFlag(row.is_owner),
-            online = src ~= nil
+            online = src ~= nil,
+            isSelf = myIdentifier ~= nil
+                and tostring(row.citizenid) == tostring(myIdentifier),
         }
     end
 
@@ -518,7 +521,7 @@ lib.callback.register("squad:getLiveMemberWorldPositions", function(source, squa
 
     local out = {}
     for citizenid, member in pairs(squad.members) do
-        local memberSrc = onlineIndex[citizenid]
+        local memberSrc = onlineIndex[tostring(citizenid)]
         if memberSrc and memberSrc ~= src then
             local ped = GetPlayerPed(memberSrc)
             if ped and ped ~= 0 then
@@ -759,7 +762,7 @@ lib.callback.register("squad:kickMember", function(source, data)
     removeCachedMember(squadID, memberIdentifier)
 
     local onlineIndex = buildOnlineIdentifierIndex()
-    local onlineSrc = onlineIndex[memberIdentifier]
+    local onlineSrc = onlineIndex[tostring(memberIdentifier)]
     if onlineSrc then
         TriggerClientEvent("squad:youWereKicked", onlineSrc, squadID)
     end
@@ -812,7 +815,7 @@ lib.callback.register("squad:promoteMember", function(source, data)
     })
 
     local onlineIndex = buildOnlineIdentifierIndex()
-    local promotedSrc = onlineIndex[memberIdentifier]
+    local promotedSrc = onlineIndex[tostring(memberIdentifier)]
     TriggerClientEvent("squad:setCurrentSquad", src, squadID, false)
     if promotedSrc then
         TriggerClientEvent("squad:setCurrentSquad", promotedSrc, squadID, true)

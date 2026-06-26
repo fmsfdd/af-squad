@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPanZoomContext } from "../map/mapPanZoomContext";
+import { useVisibility } from "../providers/VisibilityProvider";
 import { Button } from "@/components/ui/button";
 
 const MIN_ZOOM_MULT = 1;
@@ -98,10 +99,8 @@ function Icon({ name, className = "" }: { name: string; className?: string }) {
 export interface PanZoomMapLayerProps {
   atlasSrc: string;
   children?: React.ReactNode;
-  /** Fixed overlay (e.g. coords); pointer-events none so map/zoom stay usable */
+  /** Fixed overlay; pointer-events none so map/zoom stay usable */
   topLeftOverlay?: React.ReactNode;
-  /** Player normalized position for tactical HUD */
-  playerCoords?: { nx: number; ny: number } | null;
   /** Normalized position (0–1) on the atlas; fired on double-click on the map */
   onRequestAddMarker?: (pos: { nx: number; ny: number }) => void;
   /** Normalized position (0–1) on the atlas; fired on single click on the map */
@@ -112,7 +111,6 @@ export const PanZoomMapLayer: React.FC<PanZoomMapLayerProps> = ({
   atlasSrc,
   children,
   topLeftOverlay,
-  playerCoords,
   onRequestAddMarker,
   onMapClick,
 }) => {
@@ -131,6 +129,7 @@ export const PanZoomMapLayer: React.FC<PanZoomMapLayerProps> = ({
   const fittedKeyRef = useRef<string | null>(null);
   const prevAtlasSrcRef = useRef<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  const { visible } = useVisibility();
 
   /** Só limpar dims quando o ficheiro do atlas muda — no 1º mount não, senão apaga o onLoad (imagem em cache). */
   useEffect(() => {
@@ -191,12 +190,40 @@ export const PanZoomMapLayer: React.FC<PanZoomMapLayerProps> = ({
     [applyAtlasDims],
   );
 
+  const remeasureAtlas = useCallback(() => {
+    const im = imgRef.current;
+    if (im?.complete && im.naturalWidth > 0) {
+      applyAtlasDims(im);
+    }
+  }, [applyAtlasDims]);
+
   /** Imagem já em cache: onLoad pode ter corrido antes do handler existir */
   useEffect(() => {
-    const im = imgRef.current;
-    if (!im?.complete || im.naturalWidth < 1) return;
-    applyAtlasDims(im);
-  }, [atlasSrc, applyAtlasDims]);
+    remeasureAtlas();
+  }, [atlasSrc, remeasureAtlas]);
+
+  /** NUI starts hidden (display:none) — viewport is 0×0 until opened; remeasure on show/resize */
+  useEffect(() => {
+    if (!visible) return;
+    remeasureAtlas();
+    const t1 = window.setTimeout(remeasureAtlas, 0);
+    const t2 = window.setTimeout(remeasureAtlas, 100);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [visible, remeasureAtlas]);
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    const ro = new ResizeObserver(() => {
+      remeasureAtlas();
+    });
+    ro.observe(vp);
+    return () => ro.disconnect();
+  }, [remeasureAtlas]);
 
   useEffect(() => {
     if (!dims) return;
@@ -374,7 +401,7 @@ export const PanZoomMapLayer: React.FC<PanZoomMapLayerProps> = ({
   return (
     <div
       ref={viewportRef}
-      className="absolute inset-0 overflow-hidden touch-none select-none cursor-grab bg-background/20 active:cursor-grabbing"
+      className="absolute inset-0 overflow-hidden touch-none select-none cursor-grab bg-card active:cursor-grabbing"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
@@ -424,19 +451,8 @@ export const PanZoomMapLayer: React.FC<PanZoomMapLayerProps> = ({
         </div>
       ) : null}
 
-      {playerCoords ? (
-        <div className="pointer-events-none absolute left-4 top-4 z-10 rounded-md border border-border/60 bg-card/85 px-3 py-2 backdrop-blur-sm shadow-md">
-          <p className="font-data map-coords-hud text-[10px] uppercase tracking-widest text-muted-foreground">
-            Position
-          </p>
-          <p className="font-data map-coords-hud mt-0.5 text-xs">
-            X {(playerCoords.nx * 100).toFixed(1)}% · Y {(playerCoords.ny * 100).toFixed(1)}%
-          </p>
-        </div>
-      ) : null}
-
       <div
-        className="absolute bottom-3 right-3 z-20 flex flex-col gap-1 rounded-lg border border-border/70 bg-card/90 backdrop-blur-sm p-1 shadow-md"
+        className="absolute bottom-3 right-3 z-20 flex flex-col gap-1 rounded-lg border border-border/70 bg-card p-1"
         data-map-ui
       >
         <Button

@@ -6,6 +6,10 @@ games {
   "gta5",
 }
 
+dependencies {
+  "ox_lib",
+}
+
 ui_page 'web/build/index.html'
 
 shared_scripts {

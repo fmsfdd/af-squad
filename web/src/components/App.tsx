@@ -48,6 +48,7 @@ interface SquadMember {
   role?: string;
   isOwner?: boolean;
   online?: boolean;
+  isSelf?: boolean;
 }
 
 type PlayerPosDebug = PlayerMarkerPos & {
@@ -79,7 +80,7 @@ const App: React.FC = () => {
   const { visible } = useVisibility();
   const isDev = isEnvBrowser();
   const [uiEntered, setUiEntered] = useState(isDev);
-  const [markersPanelOpen, setMarkersPanelOpen] = useState(true);
+  const [markersPanelOpen, setMarkersPanelOpen] = useState(false);
   const [mapMarkers, setMapMarkers] = useState<MapMarkerModel[]>(
     isDev ? MOCK_WAYPOINTS : [],
   );
@@ -365,13 +366,13 @@ const App: React.FC = () => {
   return (
     <div className={`nui-wrapper ${isDev ? "nui-wrapper--dev" : ""}`}>
       <div
-        className={`squad-ui min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 ${
+        className={`squad-ui h-full w-full overflow-hidden flex items-center justify-center p-4 sm:p-6 lg:p-8 box-border ${
           uiEntered ? "squad-ui--visible" : ""
         }`}
       >
-        <main className="w-full max-w-7xl grid grid-cols-12 gap-3 sm:gap-4 h-[min(820px,calc(100vh-2rem))] min-h-[520px]">
+        <main className="w-full max-w-7xl h-full max-h-[820px] min-h-0 grid grid-cols-12 lg:grid-rows-1 gap-3 sm:gap-4">
           {/* ── Left Panel: Squad Management ── */}
-          <section className="squad-panel col-span-12 lg:col-span-4 min-h-0 h-full flex flex-col rounded-xl border bg-card overflow-hidden">
+          <section className="squad-panel col-span-12 lg:col-span-4 lg:row-start-1 min-h-[200px] lg:min-h-0 h-full flex flex-col rounded-xl border bg-card overflow-hidden">
             <div className="squad-panel-header p-4 shrink-0">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -512,6 +513,7 @@ const App: React.FC = () => {
                           </div>
                         </div>
 
+                        {!member.isSelf ? (
                         <div
                           className={`flex shrink-0 items-center gap-0.5 transition-opacity ${
                             isSelected
@@ -544,6 +546,7 @@ const App: React.FC = () => {
                           {isSquadLeader &&
                             renderMemberActions(member, canManage)}
                         </div>
+                        ) : null}
                       </div>
                     );
                   })}
@@ -569,10 +572,10 @@ const App: React.FC = () => {
           </section>
 
           {/* ── Right Panel: Map ── */}
-          <section className="squad-panel col-span-12 lg:col-span-8 relative min-h-0 h-full rounded-xl border bg-card overflow-hidden">
+          <section className="squad-panel squad-panel--map col-span-12 lg:col-span-8 lg:row-start-1 relative min-h-[320px] lg:min-h-0 h-full rounded-xl border bg-card overflow-hidden">
+            <div className="map-viewport-clip">
             <PanZoomMapLayer
               atlasSrc={atlasWebp}
-              playerCoords={playerPos}
               onRequestAddMarker={hasSquad ? handleRequestAddMarker : undefined}
             >
               {playerPos ? (
@@ -604,9 +607,10 @@ const App: React.FC = () => {
                 <MapMarkerPin key={marker.id} marker={marker} />
               ))}
             </PanZoomMapLayer>
+            </div>
 
             {selectedMemberId && selectedMemberDistance != null ? (
-              <div className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-md border bg-card/90 px-3 py-2 backdrop-blur-sm shadow-md">
+              <div className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-md border bg-card px-3 py-2">
                 <p className="font-data text-[10px] uppercase tracking-widest text-muted-foreground">
                   Selected ally
                 </p>
@@ -623,7 +627,7 @@ const App: React.FC = () => {
               aria-expanded={markersPanelOpen}
               aria-controls="active-markers-panel"
               title={markersPanelOpen ? "Hide markers" : "Show markers"}
-              className={`absolute top-1/2 -translate-y-1/2 z-30 bg-card/90 backdrop-blur-sm shadow-md transition-[right] duration-200 ease-out ${
+              className={`absolute top-1/2 -translate-y-1/2 z-30 bg-card transition-[right] duration-200 ease-out ${
                 markersPanelOpen ? "right-[calc(16rem+0.75rem)]" : "right-3"
               }`}
             >
@@ -636,7 +640,7 @@ const App: React.FC = () => {
             <aside
               id="active-markers-panel"
               aria-hidden={!markersPanelOpen}
-              className={`absolute top-0 right-0 h-full w-64 flex flex-col bg-card/95 backdrop-blur-md border-l border-border/70 shadow-xl transition-transform duration-200 ease-out z-20 ${
+              className={`absolute top-0 right-0 h-full w-64 flex flex-col bg-card border-l border-border/70 transition-transform duration-200 ease-out z-20 ${
                 markersPanelOpen
                   ? "translate-x-0"
                   : "translate-x-full pointer-events-none"
@@ -768,18 +772,6 @@ const App: React.FC = () => {
             />
           </section>
         </main>
-
-        {isDev ? (
-          <div className="fixed bottom-3 left-1/2 z-50 -translate-x-1/2 rounded-full border border-border/60 bg-card/90 px-4 py-1.5 text-[11px] text-muted-foreground backdrop-blur-sm">
-            Dev preview · Team tag:{" "}
-            <a
-              href="?dui=teamtag"
-              className="text-foreground underline-offset-2 hover:underline"
-            >
-              ?dui=teamtag
-            </a>
-          </div>
-        ) : null}
       </div>
     </div>
   );

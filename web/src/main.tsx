@@ -7,12 +7,21 @@ import { TeamTagDui } from './components/TeamTagDui';
 import { isEnvBrowser } from './utils/misc';
 import './index.css';
 
-if (isEnvBrowser()) {
-  document.body.classList.add('nui-dev');
-}
-
 const params = new URLSearchParams(window.location.search);
 const duiView = params.get('dui');
+const isTeamTagDui = duiView === 'teamtag';
+
+if (isTeamTagDui) {
+  document.documentElement.classList.add("team-tag-dui");
+  document.body.classList.add("team-tag-dui-body");
+  if (isEnvBrowser()) {
+    document.body.classList.add("team-tag-dui-preview");
+  }
+} else if (isEnvBrowser()) {
+  document.body.classList.add('nui-dev');
+} else {
+  document.documentElement.classList.add('nui-game');
+}
 
 if (duiView === 'teamtag') {
   const teamTagRoot = document.getElementById('team-tag-root');

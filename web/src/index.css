@@ -8,19 +8,33 @@ html.dark body,
   background: transparent;
 }
 
+html,
 body {
   margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
+}
+
+body {
+  min-height: unset;
 }
 
 body.nui-dev {
   background: #0a0a0a;
+  overflow: auto;
+  min-height: 100vh;
+  height: auto;
 }
 
-#root {
-  min-height: 100%;
+#root,
+#team-tag-root {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .material-symbols-outlined {
@@ -86,10 +100,75 @@ body.nui-dev {
     0deg,
     transparent,
     transparent 2px,
-    rgba(0, 0, 0, 0.03) 2px,
-    rgba(0, 0, 0, 0.03) 4px
+    rgba(255, 255, 255, 0.02) 2px,
+    rgba(255, 255, 255, 0.02) 4px
   );
   pointer-events: none;
+}
+
+html.team-tag-dui {
+  height: 100%;
+}
+
+html.team-tag-dui #root {
+  display: none !important;
+  height: 0 !important;
+  overflow: hidden;
+}
+
+html.team-tag-dui body.team-tag-dui-body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+}
+
+html.team-tag-dui #team-tag-root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Browser dev preview — same 220x104 canvas as in-game DUI */
+html.team-tag-dui body.team-tag-dui-preview {
+  min-height: 100vh;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background: #1a1a24 !important;
+}
+
+html.team-tag-dui body.team-tag-dui-preview #team-tag-root {
+  width: 220px;
+  height: 104px;
+  flex-shrink: 0;
+}
+
+/* FiveM CEF: blur/shadow/filter often render as solid black rectangles */
+html.nui-game .nui-wrapper * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.nui-game .squad-panel--map,
+html.nui-game .squad-panel--map * {
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+html.nui-game .nui-wrapper {
+  background: transparent !important;
+}
+
+html.nui-game body,
+html.nui-game #root {
+  background: transparent !important;
 }
 
 .map-coords-hud {

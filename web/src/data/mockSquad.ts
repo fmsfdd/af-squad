@@ -9,6 +9,7 @@ export interface MockSquadMember {
   role?: string;
   isOwner?: boolean;
   online?: boolean;
+  isSelf?: boolean;
 }
 
 export const MOCK_SQUAD_ID = 1;
@@ -24,6 +25,7 @@ export const MOCK_MEMBERS: MockSquadMember[] = [
     role: "Owner",
     isOwner: true,
     online: true,
+    isSelf: true,
   },
   {
     id: 2,
